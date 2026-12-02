@@ -1,12 +1,12 @@
 {
-  "version": "2026-12-02.1",
+  "version": "2026-12-03.1",
   "recipes": [
     {
       "id": "danawa_attendance",
       "name": "다나와 모바일 출석체크",
       "site": "danawa",
       "loginUrl": "https://dpg.danawa.com/mobile/attendance/main",
-      "note": "카탈로그 5행. 피클 사용기에서는 출석 실패한 곳. 로그인 판별 JS와 출석 버튼 텍스트는 콘솔에서 확인 후 수정할 것.",
+      "note": "[일시 중단] 2026-12 다나와 해킹 사고로 로그인 점검 중. 복구되면 다시 켤 것. 카탈로그 5행. 피클 사용기에서는 출석 실패한 곳. 로그인 판별 JS와 출석 버튼 텍스트는 콘솔에서 확인 후 수정할 것.",
       "loginCheck": {
         "url": "https://dpg.danawa.com/mobile/attendance/main",
         "js": "var t=(document.body&&document.body.innerText)||''; return !/auth\\.danawa\\.com|\\/login/i.test(location.href) && !/로그인이 필요|로그인 후|로그인하기/.test(t);"
