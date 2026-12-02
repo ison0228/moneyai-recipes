@@ -1,0 +1,65 @@
+{
+  "version": "2026-12-02.1",
+  "recipes": [
+    {
+      "id": "danawa_attendance",
+      "name": "다나와 모바일 출석체크",
+      "site": "danawa",
+      "loginUrl": "https://dpg.danawa.com/mobile/attendance/main",
+      "note": "카탈로그 5행. 피클 사용기에서는 출석 실패한 곳. 로그인 판별 JS와 출석 버튼 텍스트는 콘솔에서 확인 후 수정할 것.",
+      "loginCheck": {
+        "url": "https://dpg.danawa.com/mobile/attendance/main",
+        "js": "var t=(document.body&&document.body.innerText)||''; return !/auth\\.danawa\\.com|\\/login/i.test(location.href) && !/로그인이 필요|로그인 후|로그인하기/.test(t);"
+      },
+      "steps": [
+        { "type": "navigate", "url": "https://dpg.danawa.com/mobile/attendance/main", "settleMs": 2500 },
+        { "type": "bodyText", "saveAs": "before", "max": 800 },
+        { "type": "clickText", "text": "출석(하기|체크)", "tags": "a,button,[role=button],[onclick],span,div", "afterMs": 3000 },
+        { "type": "bodyText", "saveAs": "after", "max": 800 },
+        { "type": "url", "saveAs": "finalUrl" },
+        { "type": "assert", "var": "after", "regex": "출석\\s*완료|출석했|참여\\s*완료|이미 출석|오늘 출석|적립" }
+      ]
+    },
+    {
+      "id": "elevenst_attendance",
+      "name": "11번가 출석체크 (웹 가능 여부 확인)",
+      "site": "11st",
+      "loginUrl": "https://m.11st.co.kr/page/main/home",
+      "note": "카탈로그 3행. 공식 안내상 참여 채널은 '11번가 App'. 웹에 출석 페이지가 있는지 먼저 확인. 없으면 2단계 앱 전용(접근성)으로 재분류.",
+      "loginCheck": {
+        "url": "https://m.11st.co.kr/page/main/home",
+        "js": "var t=(document.body&&document.body.innerText)||''; return !/login\\.11st|\\/login/i.test(location.href) && /로그아웃|마이페이지|님\\s/.test(t);"
+      },
+      "steps": [
+        { "type": "navigate", "url": "https://m.11st.co.kr/page/main/home", "settleMs": 3000 },
+        { "type": "js", "saveAs": "attendLink", "code": "var a=Array.prototype.slice.call(document.querySelectorAll('a')).filter(function(e){return /출석/.test(e.innerText||'')||/attend/i.test(e.href||'');})[0]; return a? a.href : '__MISSING__';" },
+        { "type": "assert", "var": "attendLink", "notEquals": "__MISSING__" },
+        { "type": "navigate", "url": "{{attendLink}}", "settleMs": 3000 },
+        { "type": "bodyText", "saveAs": "before", "max": 800 },
+        { "type": "clickText", "text": "출석(하기|체크)", "afterMs": 3000 },
+        { "type": "bodyText", "saveAs": "after", "max": 800 },
+        { "type": "assert", "var": "after", "regex": "출석\\s*완료|적립|이미 출석|내일" }
+      ]
+    },
+    {
+      "id": "naverpay_points",
+      "name": "네이버페이 포인트 조회 + 클릭 적립 링크 방문",
+      "site": "naver",
+      "loginUrl": "https://nid.naver.com/nidlogin.login?url=https%3A%2F%2Fnew-m.pay.naver.com%2Fmypoint",
+      "note": "카탈로그 2행. 1차 목표는 웹뷰 로그인 유지와 포인트 잔액 읽기. 클릭 적립 링크는 visitEach.urls에 그날 링크를 넣어 시험. 적립 전후 잔액 비교로 성공 판정.",
+      "loginCheck": {
+        "url": "https://new-m.pay.naver.com/mypoint",
+        "js": "return !/nid\\.naver\\.com/.test(location.href);"
+      },
+      "steps": [
+        { "type": "navigate", "url": "https://new-m.pay.naver.com/mypoint", "settleMs": 3000 },
+        { "type": "js", "saveAs": "pointBefore", "code": "var m=((document.body&&document.body.innerText)||'').match(/([0-9][0-9,]*)\\s*원/); return m? m[1] : '__MISSING__';" },
+        { "type": "assert", "var": "pointBefore", "notEquals": "__MISSING__" },
+        { "type": "visitEach", "urls": [], "settleMs": 4000, "ignoreErrors": true },
+        { "type": "navigate", "url": "https://new-m.pay.naver.com/mypoint", "settleMs": 3000 },
+        { "type": "js", "saveAs": "pointAfter", "code": "var m=((document.body&&document.body.innerText)||'').match(/([0-9][0-9,]*)\\s*원/); return m? m[1] : '__MISSING__';" },
+        { "type": "assert", "var": "pointAfter", "notEquals": "__MISSING__" }
+      ]
+    }
+  ]
+}
