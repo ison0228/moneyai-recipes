@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.14",
+  "version": "2026-12-03.15",
   "recipes": [
     {
       "id": "danawa_attendance",
@@ -553,35 +553,21 @@
       ]
     },
     {
-      "id": "points_explore",
-      "name": "포인트 잔액·소멸 예정 (탐색)",
+      "id": "points_status",
+      "name": "포인트 잔액 모아보기",
       "site": "multi",
       "loginUrl": "https://m.naver.com/",
-      "note": "카탈로그 52·54행. 네이버페이·CJ ONE·L.POINT·G마켓 캐시의 잔액과 소멸 예정 금액이 웹에 어떻게 보이는지 읽기만 한다. 누르는 것 없음.",
+      "note": "카탈로그 52·54행. 네이버페이·CJ ONE·L.POINT·G마켓 캐시 잔액을 매일 읽어 한 줄로 보여 준다. 누르는 것 없음. 로그인이 풀린 곳은 \"로그인 필요\"로 표시.",
       "steps": [
         {
           "type": "navigate",
-          "url": "https://point.pay.naver.com/",
+          "url": "https://point.pay.naver.com/main",
           "settleMs": 5000
         },
         {
-          "type": "url",
-          "saveAs": "naverUrl"
-        },
-        {
           "type": "js",
-          "saveAs": "naverExpire",
-          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); var i=t.search(/소멸/); return i<0? '__NONE__' : t.slice(Math.max(0,i-120), i+200);"
-        },
-        {
-          "type": "js",
-          "saveAs": "naverLinks",
-          "code": "var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim(); if(/소멸|포인트|캐시|적립|내역|퀴즈|정답|참여/.test(t)) out.push(t.slice(0,30)+' -> '+((e.href||'').split('?')[0]));}); return out.slice(0,30).join(' | ') || '__NONE__';"
-        },
-        {
-          "type": "bodyText",
-          "saveAs": "naverText",
-          "max": 700
+          "saveAs": "naver",
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/포인트\\s*([0-9][0-9,]*)\\s*원/); return m? m[1] : '?';"
         },
         {
           "type": "navigate",
@@ -589,47 +575,24 @@
           "settleMs": 5000
         },
         {
-          "type": "url",
-          "saveAs": "cjUrl"
+          "type": "js",
+          "saveAs": "cj",
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/([0-9][0-9,]*)P\\s*사용가능/); return m? m[1] : '?';"
         },
         {
           "type": "js",
           "saveAs": "cjExpire",
-          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); var i=t.search(/소멸/); return i<0? '__NONE__' : t.slice(Math.max(0,i-120), i+200);"
-        },
-        {
-          "type": "js",
-          "saveAs": "cjLinks",
-          "code": "var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim(); if(/소멸|포인트|캐시|적립|내역|퀴즈|정답|참여/.test(t)) out.push(t.slice(0,30)+' -> '+((e.href||'').split('?')[0]));}); return out.slice(0,30).join(' | ') || '__NONE__';"
-        },
-        {
-          "type": "bodyText",
-          "saveAs": "cjText",
-          "max": 700
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/([0-9][0-9,]*)\\s*P\\s*당월소멸예정/); return m? m[1] : '?';"
         },
         {
           "type": "navigate",
-          "url": "https://m.lpoint.com/app/mypage/LWMP100100.do",
+          "url": "https://m.lpoint.com/app/membership/LWMS100100.do",
           "settleMs": 5000
         },
         {
-          "type": "url",
-          "saveAs": "lpUrl"
-        },
-        {
           "type": "js",
-          "saveAs": "lpExpire",
-          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); var i=t.search(/소멸/); return i<0? '__NONE__' : t.slice(Math.max(0,i-120), i+200);"
-        },
-        {
-          "type": "js",
-          "saveAs": "lpLinks",
-          "code": "var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim(); if(/소멸|포인트|캐시|적립|내역|퀴즈|정답|참여/.test(t)) out.push(t.slice(0,30)+' -> '+((e.href||'').split('?')[0]));}); return out.slice(0,30).join(' | ') || '__NONE__';"
-        },
-        {
-          "type": "bodyText",
-          "saveAs": "lpText",
-          "max": 700
+          "saveAs": "lpoint",
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/([0-9][0-9,]*)\\s*P\\s*충전/); return m? m[1] : '?';"
         },
         {
           "type": "navigate",
@@ -637,51 +600,14 @@
           "settleMs": 5000
         },
         {
-          "type": "url",
-          "saveAs": "gmUrl"
+          "type": "js",
+          "saveAs": "gmarket",
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/스마일캐시\\s*[·・]?\\s*머니\\s*([0-9][0-9,]*)\\s*원/); return m? m[1] : '?';"
         },
         {
           "type": "js",
-          "saveAs": "gmExpire",
-          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); var i=t.search(/소멸/); return i<0? '__NONE__' : t.slice(Math.max(0,i-120), i+200);"
-        },
-        {
-          "type": "js",
-          "saveAs": "gmLinks",
-          "code": "var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim(); if(/소멸|포인트|캐시|적립|내역|퀴즈|정답|참여/.test(t)) out.push(t.slice(0,30)+' -> '+((e.href||'').split('?')[0]));}); return out.slice(0,30).join(' | ') || '__NONE__';"
-        },
-        {
-          "type": "bodyText",
-          "saveAs": "gmText",
-          "max": 700
-        }
-      ]
-    },
-    {
-      "id": "elevenst_oxquiz_explore",
-      "name": "11번가 OX퀴즈 (탐색)",
-      "site": "11st",
-      "loginUrl": "https://m.11st.co.kr/MW/Login/login.tmall",
-      "note": "매일 최대 1,000P. 웹에서 참여 가능한지 화면만 읽는다. 누르는 것 없음.",
-      "steps": [
-        {
-          "type": "navigate",
-          "url": "https://promo.11st.co.kr/view/m/20240205-oxquiz",
-          "settleMs": 5000
-        },
-        {
-          "type": "url",
-          "saveAs": "url"
-        },
-        {
-          "type": "js",
-          "saveAs": "buttons",
-          "code": "var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim(); if(/소멸|포인트|캐시|적립|내역|퀴즈|정답|참여/.test(t)) out.push(t.slice(0,30)+' -> '+((e.href||'').split('?')[0]));}); return out.slice(0,30).join(' | ') || '__NONE__';"
-        },
-        {
-          "type": "bodyText",
-          "saveAs": "text",
-          "max": 1200
+          "saveAs": "summary",
+          "code": "return '네이버페이 {{naver}}원 · CJ ONE {{cj}}P (이달 소멸 {{cjExpire}}P) · L.POINT {{lpoint}}P · G마켓 캐시 {{gmarket}}원';"
         }
       ]
     }
