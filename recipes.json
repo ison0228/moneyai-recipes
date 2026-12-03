@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.6",
+  "version": "2026-12-03.7",
   "recipes": [
     {
       "id": "danawa_attendance",
@@ -46,10 +46,10 @@
     },
     {
       "id": "elevenst_attendance",
-      "name": "11번가 출석체크 (웹 가능 여부 확인)",
+      "name": "11번가 출석체크 (웹 불가 · 중단)",
       "site": "11st",
       "loginUrl": "https://m.11st.co.kr/page/main/home",
-      "note": "카탈로그 3행. 웹 출석 페이지 존재. 12-03.5는 \"적립\" 글자로 거짓 성공 판정 → 도장판 HTML 변화로 판정하도록 수정.",
+      "note": "[중단] 2026-12-03 확인: 웹에서 \"출석체크 하기\"를 누르면 알림 \"11번가 APP에서 참여하세요.\"가 뜨고 도장이 찍히지 않음. 웹뷰 로그인·세션 유지는 됨. 카탈로그 3행을 앱 전용(2단계 접근성)으로 재분류.",
       "steps": [
         {
           "type": "navigate",
@@ -186,6 +186,64 @@
           "type": "assert",
           "var": "pointAfter",
           "notEquals": "__MISSING__"
+        }
+      ]
+    },
+    {
+      "id": "gmarket_attendance",
+      "name": "G마켓 출석체크 (탐색)",
+      "site": "gmarket",
+      "loginUrl": "https://m.gmarket.co.kr/",
+      "note": "카탈로그 4행. 11번가 대체 후보. [탐색 중] 출석 페이지 주소와 버튼, 로그인 판별 단서를 모은다. 아직 버튼은 누르지 않음.",
+      "steps": [
+        {
+          "type": "navigate",
+          "url": "https://m.gmarket.co.kr/",
+          "settleMs": 4000
+        },
+        {
+          "type": "js",
+          "saveAs": "cookieLen",
+          "code": "return document.cookie.split(';').map(function(c){var i=c.indexOf('='); return c.slice(0,i).trim()+'='+c.slice(i+1).length;}).filter(Boolean).join(',') || '__NONE__';"
+        },
+        {
+          "type": "js",
+          "saveAs": "homeLinks",
+          "code": "var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ if(e.offsetParent===null) return; var t=(e.innerText||e.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(/출석|출첵|체크|참여|받기|로그인|로그아웃|마이|attend|login|my/i.test(t+' '+h)) out.push(t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "js",
+          "saveAs": "attendLink",
+          "code": "var a=Array.prototype.slice.call(document.querySelectorAll('a')).filter(function(e){return /출석|출첵/.test(e.innerText||e.getAttribute('aria-label')||'')||/attend|chulsuk/i.test(e.href||'');})[0]; return a? a.href : '__MISSING__';"
+        },
+        {
+          "type": "assert",
+          "var": "attendLink",
+          "notEquals": "__MISSING__"
+        },
+        {
+          "type": "navigate",
+          "url": "{{attendLink}}",
+          "settleMs": 4000
+        },
+        {
+          "type": "url",
+          "saveAs": "attendUrl"
+        },
+        {
+          "type": "js",
+          "saveAs": "hook",
+          "code": "window.__msgs=[]; window.alert=function(m){window.__msgs.push('alert:'+m);}; window.confirm=function(m){window.__msgs.push('confirm:'+m); return true;}; return 'hooked';"
+        },
+        {
+          "type": "js",
+          "saveAs": "attendLinks",
+          "code": "var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ if(e.offsetParent===null) return; var t=(e.innerText||e.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(/출석|출첵|체크|참여|받기|로그인|로그아웃|마이|attend|login|my/i.test(t+' '+h)) out.push(t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "bodyText",
+          "saveAs": "attendText",
+          "max": 1200
         }
       ]
     }
