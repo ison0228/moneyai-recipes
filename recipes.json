@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.5",
+  "version": "2026-12-03.6",
   "recipes": [
     {
       "id": "danawa_attendance",
@@ -49,7 +49,7 @@
       "name": "11번가 출석체크 (웹 가능 여부 확인)",
       "site": "11st",
       "loginUrl": "https://m.11st.co.kr/page/main/home",
-      "note": "카탈로그 3행. 웹 출석 페이지 promo.11st.co.kr/view/m/20250201-benefit 확인. 로그인 판별은 TMALL_AUTH 쿠키 값 존재.",
+      "note": "카탈로그 3행. 웹 출석 페이지 존재. 12-03.5는 \"적립\" 글자로 거짓 성공 판정 → 도장판 HTML 변화로 판정하도록 수정.",
       "steps": [
         {
           "type": "navigate",
@@ -62,25 +62,47 @@
           "code": "var m=((document.body&&document.body.innerText)||'').match(/내 포인트\\s*([0-9][0-9,]*)\\s*P/); return m? m[1] : '__MISSING__';"
         },
         {
-          "type": "bodyText",
-          "saveAs": "before",
-          "max": 600
-        },
-        {
-          "type": "clickText",
-          "text": "^\\s*(출석체크\\s*하기|오늘 출첵만 하기)\\s*$",
-          "tags": "a,button,[role=button]",
-          "afterMs": 3500
-        },
-        {
-          "type": "bodyText",
-          "saveAs": "after",
-          "max": 800
+          "type": "js",
+          "saveAs": "stampBefore",
+          "code": "var els=Array.prototype.slice.call(document.querySelectorAll('div,ul,section')).filter(function(e){var t=e.innerText||''; return t.indexOf('1일차')>=0 && t.indexOf('7일차')>=0;}); els.sort(function(a,b){return (a.innerText||'').length-(b.innerText||'').length;}); if(!els.length) return '__MISSING__'; return els[0].innerHTML.replace(/<!--.*?-->/g,'').replace(/\\s+/g,' ').slice(0,1200);"
         },
         {
           "type": "js",
-          "saveAs": "attendPageLinks",
-          "code": "var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){var t=(e.innerText||'').replace(/\\s+/g,' ').trim().slice(0,30); if(/출석|출첵|완료|확인|닫기/.test(t)) out.push(t);}); return out.slice(0,20).join(' | ') || '__NONE__';"
+          "saveAs": "hook",
+          "code": "window.__msgs=[]; window.alert=function(m){window.__msgs.push('alert:'+m);}; window.confirm=function(m){window.__msgs.push('confirm:'+m); return true;}; return 'hooked';"
+        },
+        {
+          "type": "clickText",
+          "text": "^\\s*출석체크\\s*하기\\s*$",
+          "tags": "a,button,[role=button]",
+          "afterMs": 3000
+        },
+        {
+          "type": "js",
+          "saveAs": "visibleAfterClick",
+          "code": "var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ if(e.offsetParent===null) return; var t=(e.innerText||'').replace(/\\s+/g,' ').trim().slice(0,30); if(t) out.push(t);}); return out.slice(0,25).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "js",
+          "saveAs": "msgsAfterClick",
+          "code": "return (window.__msgs||[]).join(' / ') || '__NONE__';"
+        },
+        {
+          "type": "clickText",
+          "text": "^\\s*오늘 출첵만 하기\\s*$",
+          "tags": "a,button,[role=button]",
+          "optional": true,
+          "afterMs": 3000
+        },
+        {
+          "type": "js",
+          "saveAs": "msgsFinal",
+          "code": "return (window.__msgs||[]).join(' / ') || '__NONE__';"
+        },
+        {
+          "type": "js",
+          "saveAs": "stampAfterClick",
+          "code": "var els=Array.prototype.slice.call(document.querySelectorAll('div,ul,section')).filter(function(e){var t=e.innerText||''; return t.indexOf('1일차')>=0 && t.indexOf('7일차')>=0;}); els.sort(function(a,b){return (a.innerText||'').length-(b.innerText||'').length;}); if(!els.length) return '__MISSING__'; return els[0].innerHTML.replace(/<!--.*?-->/g,'').replace(/\\s+/g,' ').slice(0,1200);"
         },
         {
           "type": "navigate",
@@ -93,14 +115,14 @@
           "code": "var m=((document.body&&document.body.innerText)||'').match(/내 포인트\\s*([0-9][0-9,]*)\\s*P/); return m? m[1] : '__MISSING__';"
         },
         {
-          "type": "bodyText",
-          "saveAs": "afterReload",
-          "max": 600
+          "type": "js",
+          "saveAs": "stampAfter",
+          "code": "var els=Array.prototype.slice.call(document.querySelectorAll('div,ul,section')).filter(function(e){var t=e.innerText||''; return t.indexOf('1일차')>=0 && t.indexOf('7일차')>=0;}); els.sort(function(a,b){return (a.innerText||'').length-(b.innerText||'').length;}); if(!els.length) return '__MISSING__'; return els[0].innerHTML.replace(/<!--.*?-->/g,'').replace(/\\s+/g,' ').slice(0,1200);"
         },
         {
-          "type": "assert",
-          "var": "after",
-          "regex": "출석\\s*완료|출첵\\s*완료|적립|이미|내일|참여\\s*완료|P\\s*지급"
+          "type": "assertDiffers",
+          "a": "stampBefore",
+          "b": "stampAfter"
         }
       ],
       "loginCheck": {
