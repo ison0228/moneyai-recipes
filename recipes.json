@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.3",
+  "version": "2026-12-03.4",
   "recipes": [
     {
       "id": "danawa_attendance",
@@ -49,12 +49,22 @@
       "name": "11번가 출석체크 (웹 가능 여부 확인)",
       "site": "11st",
       "loginUrl": "https://m.11st.co.kr/page/main/home",
-      "note": "카탈로그 3행. 로그인 판별은 TMALL_AUTH 쿠키. 홈의 \"쿠폰/출첵\" 링크로 출석 페이지 진입 시험.",
+      "note": "카탈로그 3행. [탐색 중] TMALL_AUTH 값이 비어 있을 수 있어 로그인 판별을 끄고 TMALL 쿠키 길이만 기록. 홈의 \"쿠폰/출첵\" 링크로 출석 진입 시험.",
       "steps": [
         {
           "type": "navigate",
           "url": "https://m.11st.co.kr/page/main/home",
           "settleMs": 3500
+        },
+        {
+          "type": "js",
+          "saveAs": "tmallCookieLen",
+          "code": "return document.cookie.split(';').map(function(c){var i=c.indexOf('='); var k=c.slice(0,i).trim(); var v=c.slice(i+1); return /^TMALL_/.test(k)? k+'='+v.length : null;}).filter(Boolean).join(',') || '__NONE__';"
+        },
+        {
+          "type": "js",
+          "saveAs": "loginHint",
+          "code": "var t=((document.body&&document.body.innerText)||''); var m=t.match(/[^s]{0,10}(로그인|로그아웃|님)[^s]{0,10}/g); return m? m.slice(0,10).join(' | ') : '__NONE__';"
         },
         {
           "type": "js",
@@ -100,11 +110,7 @@
           "var": "after",
           "regex": "출석s*완료|적립|이미 출석|내일|참여s*완료"
         }
-      ],
-      "loginCheck": {
-        "url": "https://m.11st.co.kr/page/main/home",
-        "js": "return /(^|;s*)TMALL_AUTH=[^;]+/.test(document.cookie);"
-      }
+      ]
     },
     {
       "id": "naverpay_points",
