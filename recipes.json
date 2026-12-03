@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.2",
+  "version": "2026-12-03.3",
   "recipes": [
     {
       "id": "danawa_attendance",
@@ -49,7 +49,7 @@
       "name": "11번가 출석체크 (웹 가능 여부 확인)",
       "site": "11st",
       "loginUrl": "https://m.11st.co.kr/page/main/home",
-      "note": "카탈로그 3행. [탐색 중] 로그인 판별을 잠시 끄고 홈의 링크·쿠키 이름을 수집한다. 공식 안내상 출석은 앱 전용일 가능성.",
+      "note": "카탈로그 3행. 로그인 판별은 TMALL_AUTH 쿠키. 홈의 \"쿠폰/출첵\" 링크로 출석 페이지 진입 시험.",
       "steps": [
         {
           "type": "navigate",
@@ -58,23 +58,8 @@
         },
         {
           "type": "js",
-          "saveAs": "cookieNames",
-          "code": "return document.cookie.split(';').map(function(c){return c.split('=')[0].trim();}).filter(Boolean).join(',') || '__NONE__';"
-        },
-        {
-          "type": "js",
-          "saveAs": "links",
-          "code": "var re=/출석|마이|나의|로그인|로그아웃|포인트|attend|mypage|login|logout|point/i; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button')).forEach(function(e){var t=(e.innerText||e.getAttribute('aria-label')||'').replace(/s+/g,' ').trim().slice(0,30); var h=e.href||''; if(re.test(t)||re.test(h)) out.push(t+' -> '+h.split('?')[0]);}); return out.slice(0,40).join(' | ') || '__NONE__';"
-        },
-        {
-          "type": "bodyText",
-          "saveAs": "homeText",
-          "max": 500
-        },
-        {
-          "type": "js",
           "saveAs": "attendLink",
-          "code": "var a=Array.prototype.slice.call(document.querySelectorAll('a')).filter(function(e){return /출석/.test(e.innerText||'')||/attend/i.test(e.href||'');})[0]; return a? a.href : '__MISSING__';"
+          "code": "var a=Array.prototype.slice.call(document.querySelectorAll('a')).filter(function(e){return /출첵|출석/.test(e.innerText||'')||/attend|chulchek/i.test(e.href||'');})[0]; return a? a.href : '__MISSING__';"
         },
         {
           "type": "assert",
@@ -84,7 +69,16 @@
         {
           "type": "navigate",
           "url": "{{attendLink}}",
-          "settleMs": 3000
+          "settleMs": 4000
+        },
+        {
+          "type": "url",
+          "saveAs": "attendUrl"
+        },
+        {
+          "type": "js",
+          "saveAs": "attendPageLinks",
+          "code": "var re=/출석|출첵|체크|참여|받기|attend/i; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){var t=(e.innerText||e.getAttribute('aria-label')||'').replace(/s+/g,' ').trim().slice(0,30); var h=e.href||''; if(re.test(t)||re.test(h)) out.push(t+' -> '+h.split('?')[0]);}); return out.slice(0,40).join(' | ') || '__NONE__';"
         },
         {
           "type": "bodyText",
@@ -93,7 +87,7 @@
         },
         {
           "type": "clickText",
-          "text": "출석(하기|체크)",
+          "text": "^s*(출석s*(하기|체크)|출첵s*하기|출석)s*$",
           "afterMs": 3000
         },
         {
@@ -104,9 +98,13 @@
         {
           "type": "assert",
           "var": "after",
-          "regex": "출석s*완료|적립|이미 출석|내일"
+          "regex": "출석s*완료|적립|이미 출석|내일|참여s*완료"
         }
-      ]
+      ],
+      "loginCheck": {
+        "url": "https://m.11st.co.kr/page/main/home",
+        "js": "return /(^|;s*)TMALL_AUTH=[^;]+/.test(document.cookie);"
+      }
     },
     {
       "id": "naverpay_points",
