@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.15",
+  "version": "2026-12-03.16",
   "recipes": [
     {
       "id": "danawa_attendance",
@@ -567,7 +567,7 @@
         {
           "type": "js",
           "saveAs": "naver",
-          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/포인트\\s*([0-9][0-9,]*)\\s*원/); return m? m[1] : '?';"
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/포인트\\s*([0-9][0-9,]*)\\s*원/); return m? m[1] : (/로그인/.test(t)? '로그인 필요' : '?');"
         },
         {
           "type": "navigate",
@@ -577,12 +577,12 @@
         {
           "type": "js",
           "saveAs": "cj",
-          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/([0-9][0-9,]*)P\\s*사용가능/); return m? m[1] : '?';"
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/([0-9][0-9,]*)P\\s*사용가능/); return m? m[1] : (/로그인/.test(t)? '로그인 필요' : '?');"
         },
         {
           "type": "js",
           "saveAs": "cjExpire",
-          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/([0-9][0-9,]*)\\s*P\\s*당월소멸예정/); return m? m[1] : '?';"
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/([0-9][0-9,]*)\\s*P\\s*당월소멸예정/); return m? m[1] : (/로그인/.test(t)? '로그인 필요' : '?');"
         },
         {
           "type": "navigate",
@@ -592,7 +592,16 @@
         {
           "type": "js",
           "saveAs": "lpoint",
-          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/([0-9][0-9,]*)\\s*P\\s*충전/); return m? m[1] : '?';"
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/([0-9][0-9,]*)\\s*P\\s*충전/); return m? m[1] : (/로그인/.test(t)? '로그인 필요' : '?');"
+        },
+        {
+          "type": "url",
+          "saveAs": "lpUrl"
+        },
+        {
+          "type": "bodyText",
+          "saveAs": "lpText",
+          "max": 300
         },
         {
           "type": "navigate",
@@ -602,7 +611,7 @@
         {
           "type": "js",
           "saveAs": "gmarket",
-          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/스마일캐시\\s*[·・]?\\s*머니\\s*([0-9][0-9,]*)\\s*원/); return m? m[1] : '?';"
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/스마일캐시\\s*[·・]?\\s*머니\\s*([0-9][0-9,]*)\\s*원/); return m? m[1] : (/로그인/.test(t)? '로그인 필요' : '?');"
         },
         {
           "type": "js",
