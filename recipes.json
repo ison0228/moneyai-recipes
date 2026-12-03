@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.8",
+  "version": "2026-12-03.9",
   "recipes": [
     {
       "id": "danawa_attendance",
@@ -194,7 +194,7 @@
       "name": "G마켓 출석체크",
       "site": "gmarket",
       "loginUrl": "https://m.gmarket.co.kr/",
-      "note": "카탈로그 4행. 출석 페이지 m.gmarket.co.kr/n/smilehome, 버튼 \"출첵하고캐시받기\"(하루 10캐시). 판정은 출석 영역 변화.",
+      "note": "카탈로그 4행. 2026-12-03 웹 출석 성공(10캐시). 판정: 새로 연 페이지에서 오늘 날짜 칸에 \"캐시 받기 완료\". 이미 출석한 날은 버튼을 누르지 않고 성공.",
       "steps": [
         {
           "type": "navigate",
@@ -204,17 +204,17 @@
         {
           "type": "js",
           "saveAs": "sectionBefore",
-          "code": "function sec(){var els=Array.prototype.slice.call(document.querySelectorAll('div,section,ul')).filter(function(e){var t=e.innerText||''; return t.indexOf('달력보기')>=0 && /\\d+\\/\\d+/.test(t);}); els.sort(function(a,b){return (a.innerText||'').length-(b.innerText||'').length;}); return els[0]||null;} var s=sec(); return s? s.innerText.replace(/\\s+/g,' ').slice(0,300) : '__MISSING__';"
-        },
-        {
-          "type": "js",
-          "saveAs": "stampBefore",
-          "code": "function sec(){var els=Array.prototype.slice.call(document.querySelectorAll('div,section,ul')).filter(function(e){var t=e.innerText||''; return t.indexOf('달력보기')>=0 && /\\d+\\/\\d+/.test(t);}); els.sort(function(a,b){return (a.innerText||'').length-(b.innerText||'').length;}); return els[0]||null;} var s=sec(); return s? s.innerHTML.replace(/<!--.*?-->/g,'').replace(/\\s+/g,' ').slice(0,2000) : '__MISSING__';"
+          "code": "function sec(){var els=Array.prototype.slice.call(document.querySelectorAll('div,section,ul')).filter(function(e){var t=e.innerText||''; return t.indexOf('달력보기')>=0 && /\\d+\\/\\d+/.test(t);}); els.sort(function(a,b){return (a.innerText||'').length-(b.innerText||'').length;}); return els[0]||null;} var s=sec(); return s? s.innerText.replace(/\\s+/g,' ').trim().slice(0,300) : '__MISSING__';"
         },
         {
           "type": "assert",
-          "var": "stampBefore",
+          "var": "sectionBefore",
           "notEquals": "__MISSING__"
+        },
+        {
+          "type": "js",
+          "saveAs": "doneBefore",
+          "code": "function sec(){var els=Array.prototype.slice.call(document.querySelectorAll('div,section,ul')).filter(function(e){var t=e.innerText||''; return t.indexOf('달력보기')>=0 && /\\d+\\/\\d+/.test(t);}); els.sort(function(a,b){return (a.innerText||'').length-(b.innerText||'').length;}); return els[0]||null;} var s=sec(); if(!s) return '__MISSING__'; var t=s.innerText.replace(/\\s+/g,' '); var d=new Date(); var key=(d.getMonth()+1)+'/'+d.getDate(); var i=t.indexOf(key); if(i<0) return 'no-date:'+key; var seg=t.slice(i, i+25); return /받기 완료/.test(seg)? 'yes' : 'no:'+seg;"
         },
         {
           "type": "js",
@@ -225,17 +225,13 @@
           "type": "clickText",
           "text": "^\\s*출첵하고\\s*캐시\\s*받기\\s*$",
           "tags": "a,button,[role=button]",
+          "optional": true,
           "afterMs": 3500
         },
         {
           "type": "js",
           "saveAs": "msgs",
           "code": "return (window.__msgs||[]).join(' / ') || '__NONE__';"
-        },
-        {
-          "type": "js",
-          "saveAs": "visibleAfterClick",
-          "code": "var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ if(e.offsetParent===null) return; var t=(e.innerText||'').replace(/\\s+/g,' ').trim().slice(0,30); if(t && !/쿠폰 받기|혜택받기/.test(t)) out.push(t);}); return out.slice(0,20).join(' | ') || '__NONE__';"
         },
         {
           "type": "navigate",
@@ -245,17 +241,17 @@
         {
           "type": "js",
           "saveAs": "sectionAfter",
-          "code": "function sec(){var els=Array.prototype.slice.call(document.querySelectorAll('div,section,ul')).filter(function(e){var t=e.innerText||''; return t.indexOf('달력보기')>=0 && /\\d+\\/\\d+/.test(t);}); els.sort(function(a,b){return (a.innerText||'').length-(b.innerText||'').length;}); return els[0]||null;} var s=sec(); return s? s.innerText.replace(/\\s+/g,' ').slice(0,300) : '__MISSING__';"
+          "code": "function sec(){var els=Array.prototype.slice.call(document.querySelectorAll('div,section,ul')).filter(function(e){var t=e.innerText||''; return t.indexOf('달력보기')>=0 && /\\d+\\/\\d+/.test(t);}); els.sort(function(a,b){return (a.innerText||'').length-(b.innerText||'').length;}); return els[0]||null;} var s=sec(); return s? s.innerText.replace(/\\s+/g,' ').trim().slice(0,300) : '__MISSING__';"
         },
         {
           "type": "js",
-          "saveAs": "stampAfter",
-          "code": "function sec(){var els=Array.prototype.slice.call(document.querySelectorAll('div,section,ul')).filter(function(e){var t=e.innerText||''; return t.indexOf('달력보기')>=0 && /\\d+\\/\\d+/.test(t);}); els.sort(function(a,b){return (a.innerText||'').length-(b.innerText||'').length;}); return els[0]||null;} var s=sec(); return s? s.innerHTML.replace(/<!--.*?-->/g,'').replace(/\\s+/g,' ').slice(0,2000) : '__MISSING__';"
+          "saveAs": "doneAfter",
+          "code": "function sec(){var els=Array.prototype.slice.call(document.querySelectorAll('div,section,ul')).filter(function(e){var t=e.innerText||''; return t.indexOf('달력보기')>=0 && /\\d+\\/\\d+/.test(t);}); els.sort(function(a,b){return (a.innerText||'').length-(b.innerText||'').length;}); return els[0]||null;} var s=sec(); if(!s) return '__MISSING__'; var t=s.innerText.replace(/\\s+/g,' '); var d=new Date(); var key=(d.getMonth()+1)+'/'+d.getDate(); var i=t.indexOf(key); if(i<0) return 'no-date:'+key; var seg=t.slice(i, i+25); return /받기 완료/.test(seg)? 'yes' : 'no:'+seg;"
         },
         {
-          "type": "assertDiffers",
-          "a": "stampBefore",
-          "b": "stampAfter"
+          "type": "assert",
+          "var": "doneAfter",
+          "equals": "yes"
         }
       ],
       "loginCheck": {
