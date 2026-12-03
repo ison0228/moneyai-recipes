@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.16",
+  "version": "2026-12-03.17",
   "recipes": [
     {
       "id": "danawa_attendance",
@@ -557,7 +557,7 @@
       "name": "포인트 잔액 모아보기",
       "site": "multi",
       "loginUrl": "https://m.naver.com/",
-      "note": "카탈로그 52·54행. 네이버페이·CJ ONE·L.POINT·G마켓 캐시 잔액을 매일 읽어 한 줄로 보여 준다. 누르는 것 없음. 로그인이 풀린 곳은 \"로그인 필요\"로 표시.",
+      "note": "카탈로그 52·54행. 네이버페이·CJ ONE·L.POINT·G마켓 캐시 잔액을 매일 읽어 한 줄로 보여 준다. 누르는 것 없음. 로그인이 풀린 곳은 \"로그인 필요\"로 표시. L.POINT는 로그인이 몇 시간 만에 풀리는 것으로 보임(2026-12-03 오전 로그인 → 13시 풀림), 유지 기간 관찰 중.",
       "steps": [
         {
           "type": "navigate",
@@ -593,15 +593,6 @@
           "type": "js",
           "saveAs": "lpoint",
           "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); if(/아이디 로그인|로그인하세요|로그인이 필요/.test(t) && !/로그아웃/.test(t)) return '로그인 필요'; var m=t.match(/([0-9][0-9,]*)\\s*P\\s*충전/); return m? m[1] : (/로그인/.test(t)? '로그인 필요' : '?');"
-        },
-        {
-          "type": "url",
-          "saveAs": "lpUrl"
-        },
-        {
-          "type": "bodyText",
-          "saveAs": "lpText",
-          "max": 300
         },
         {
           "type": "navigate",
