@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.4",
+  "version": "2026-12-03.5",
   "recipes": [
     {
       "id": "danawa_attendance",
@@ -49,56 +49,28 @@
       "name": "11번가 출석체크 (웹 가능 여부 확인)",
       "site": "11st",
       "loginUrl": "https://m.11st.co.kr/page/main/home",
-      "note": "카탈로그 3행. [탐색 중] TMALL_AUTH 값이 비어 있을 수 있어 로그인 판별을 끄고 TMALL 쿠키 길이만 기록. 홈의 \"쿠폰/출첵\" 링크로 출석 진입 시험.",
+      "note": "카탈로그 3행. 웹 출석 페이지 promo.11st.co.kr/view/m/20250201-benefit 확인. 로그인 판별은 TMALL_AUTH 쿠키 값 존재.",
       "steps": [
         {
           "type": "navigate",
-          "url": "https://m.11st.co.kr/page/main/home",
-          "settleMs": 3500
-        },
-        {
-          "type": "js",
-          "saveAs": "tmallCookieLen",
-          "code": "return document.cookie.split(';').map(function(c){var i=c.indexOf('='); var k=c.slice(0,i).trim(); var v=c.slice(i+1); return /^TMALL_/.test(k)? k+'='+v.length : null;}).filter(Boolean).join(',') || '__NONE__';"
-        },
-        {
-          "type": "js",
-          "saveAs": "loginHint",
-          "code": "var t=((document.body&&document.body.innerText)||''); var m=t.match(/[^s]{0,10}(로그인|로그아웃|님)[^s]{0,10}/g); return m? m.slice(0,10).join(' | ') : '__NONE__';"
-        },
-        {
-          "type": "js",
-          "saveAs": "attendLink",
-          "code": "var a=Array.prototype.slice.call(document.querySelectorAll('a')).filter(function(e){return /출첵|출석/.test(e.innerText||'')||/attend|chulchek/i.test(e.href||'');})[0]; return a? a.href : '__MISSING__';"
-        },
-        {
-          "type": "assert",
-          "var": "attendLink",
-          "notEquals": "__MISSING__"
-        },
-        {
-          "type": "navigate",
-          "url": "{{attendLink}}",
+          "url": "https://promo.11st.co.kr/view/m/20250201-benefit",
           "settleMs": 4000
         },
         {
-          "type": "url",
-          "saveAs": "attendUrl"
-        },
-        {
           "type": "js",
-          "saveAs": "attendPageLinks",
-          "code": "var re=/출석|출첵|체크|참여|받기|attend/i; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){var t=(e.innerText||e.getAttribute('aria-label')||'').replace(/s+/g,' ').trim().slice(0,30); var h=e.href||''; if(re.test(t)||re.test(h)) out.push(t+' -> '+h.split('?')[0]);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+          "saveAs": "pointBefore",
+          "code": "var m=((document.body&&document.body.innerText)||'').match(/내 포인트\\s*([0-9][0-9,]*)\\s*P/); return m? m[1] : '__MISSING__';"
         },
         {
           "type": "bodyText",
           "saveAs": "before",
-          "max": 800
+          "max": 600
         },
         {
           "type": "clickText",
-          "text": "^s*(출석s*(하기|체크)|출첵s*하기|출석)s*$",
-          "afterMs": 3000
+          "text": "^\\s*(출석체크\\s*하기|오늘 출첵만 하기)\\s*$",
+          "tags": "a,button,[role=button]",
+          "afterMs": 3500
         },
         {
           "type": "bodyText",
@@ -106,11 +78,35 @@
           "max": 800
         },
         {
+          "type": "js",
+          "saveAs": "attendPageLinks",
+          "code": "var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){var t=(e.innerText||'').replace(/\\s+/g,' ').trim().slice(0,30); if(/출석|출첵|완료|확인|닫기/.test(t)) out.push(t);}); return out.slice(0,20).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "navigate",
+          "url": "https://promo.11st.co.kr/view/m/20250201-benefit",
+          "settleMs": 4000
+        },
+        {
+          "type": "js",
+          "saveAs": "pointAfter",
+          "code": "var m=((document.body&&document.body.innerText)||'').match(/내 포인트\\s*([0-9][0-9,]*)\\s*P/); return m? m[1] : '__MISSING__';"
+        },
+        {
+          "type": "bodyText",
+          "saveAs": "afterReload",
+          "max": 600
+        },
+        {
           "type": "assert",
           "var": "after",
-          "regex": "출석s*완료|적립|이미 출석|내일|참여s*완료"
+          "regex": "출석\\s*완료|출첵\\s*완료|적립|이미|내일|참여\\s*완료|P\\s*지급"
         }
-      ]
+      ],
+      "loginCheck": {
+        "url": "https://m.11st.co.kr/page/main/home",
+        "js": "return document.cookie.split(';').some(function(c){var i=c.indexOf('='); return c.slice(0,i).trim()==='TMALL_AUTH' && c.slice(i+1).length>20;});"
+      }
     },
     {
       "id": "naverpay_points",
@@ -131,7 +127,7 @@
         {
           "type": "js",
           "saveAs": "links",
-          "code": "var re=/포인트|point|혜택|benefit|적립|내역|history/i; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button')).forEach(function(e){var t=(e.innerText||e.getAttribute('aria-label')||'').replace(/s+/g,' ').trim().slice(0,30); var h=e.href||''; if(re.test(t)||re.test(h)) out.push(t+' -> '+h.split('?')[0]);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+          "code": "var re=/포인트|point|혜택|benefit|적립|내역|history/i; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button')).forEach(function(e){var t=(e.innerText||e.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=e.href||''; if(re.test(t)||re.test(h)) out.push(t+' -> '+h.split('?')[0]);}); return out.slice(0,40).join(' | ') || '__NONE__';"
         },
         {
           "type": "bodyText",
@@ -141,7 +137,7 @@
         {
           "type": "js",
           "saveAs": "pointBefore",
-          "code": "var t=((document.body&&document.body.innerText)||'').replace(/s+/g,' '); var m=t.match(/포인트[^0-9]{0,15}([0-9][0-9,]*)s*(원|P)/); return m? m[1] : '__MISSING__';"
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); var m=t.match(/포인트[^0-9]{0,15}([0-9][0-9,]*)\\s*(원|P)/); return m? m[1] : '__MISSING__';"
         },
         {
           "type": "assert",
@@ -162,7 +158,7 @@
         {
           "type": "js",
           "saveAs": "pointAfter",
-          "code": "var t=((document.body&&document.body.innerText)||'').replace(/s+/g,' '); var m=t.match(/포인트[^0-9]{0,15}([0-9][0-9,]*)s*(원|P)/); return m? m[1] : '__MISSING__';"
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); var m=t.match(/포인트[^0-9]{0,15}([0-9][0-9,]*)\\s*(원|P)/); return m? m[1] : '__MISSING__';"
         },
         {
           "type": "assert",
