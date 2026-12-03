@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.9",
+  "version": "2026-12-03.10",
   "recipes": [
     {
       "id": "danawa_attendance",
@@ -258,6 +258,274 @@
         "url": "https://m.gmarket.co.kr/",
         "js": "return Array.prototype.slice.call(document.querySelectorAll('a')).some(function(a){return /\\/Logout/i.test(a.href||'');});"
       }
+    },
+    {
+      "id": "auction_attendance",
+      "name": "옥션 출석체크 (탐색)",
+      "site": "auction",
+      "loginUrl": "https://m.auction.co.kr/",
+      "note": "카탈로그 4행. [탐색 중] 버튼은 누르지 않고 링크·버튼·본문만 기록. G마켓과 같은 회사라 비슷한 구조일 가능성.",
+      "steps": [
+        {
+          "type": "navigate",
+          "url": "https://m.auction.co.kr/",
+          "settleMs": 4500
+        },
+        {
+          "type": "url",
+          "saveAs": "homeUrl"
+        },
+        {
+          "type": "js",
+          "saveAs": "loginLinks",
+          "code": "var re=/로그인|로그아웃|login|logout|마이|my/i; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(re.test(t+' '+h)) out.push((e.offsetParent===null?'(숨김) ':'')+t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "js",
+          "saveAs": "targetLinks",
+          "code": "var re=/출석|출첵|attend/i; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(re.test(t+' '+h)) out.push((e.offsetParent===null?'(숨김) ':'')+t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "js",
+          "saveAs": "targetLink",
+          "code": "var re=/출석|출첵|attend/i; var a=Array.prototype.slice.call(document.querySelectorAll('a')).filter(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||''); return re.test(t)||re.test(e.href||''); })[0]; return a&&a.href&&!/^javascript/.test(a.href)? a.href : '__MISSING__';"
+        },
+        {
+          "type": "bodyText",
+          "saveAs": "homeText",
+          "max": 500
+        },
+        {
+          "type": "assert",
+          "var": "targetLink",
+          "notEquals": "__MISSING__"
+        },
+        {
+          "type": "navigate",
+          "url": "{{targetLink}}",
+          "settleMs": 4500
+        },
+        {
+          "type": "url",
+          "saveAs": "targetUrl"
+        },
+        {
+          "type": "js",
+          "saveAs": "hook",
+          "code": "window.__msgs=[]; window.alert=function(m){window.__msgs.push('alert:'+m);}; window.confirm=function(m){window.__msgs.push('confirm:'+m); return true;}; return 'hooked';"
+        },
+        {
+          "type": "js",
+          "saveAs": "pageButtons",
+          "code": "var re=/./; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(re.test(t+' '+h)) out.push((e.offsetParent===null?'(숨김) ':'')+t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "bodyText",
+          "saveAs": "pageText",
+          "max": 1500
+        }
+      ]
+    },
+    {
+      "id": "cjone_attendance",
+      "name": "CJ ONE 출석·룰렛 (탐색)",
+      "site": "cjone",
+      "loginUrl": "https://m.cjone.com/",
+      "note": "카탈로그 7행. [탐색 중] 버튼은 누르지 않고 링크·버튼·본문만 기록. 룰렛은 광고 시청이 없는 경우만 대상.",
+      "steps": [
+        {
+          "type": "navigate",
+          "url": "https://m.cjone.com/",
+          "settleMs": 4500
+        },
+        {
+          "type": "url",
+          "saveAs": "homeUrl"
+        },
+        {
+          "type": "js",
+          "saveAs": "loginLinks",
+          "code": "var re=/로그인|로그아웃|login|logout|마이|my/i; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(re.test(t+' '+h)) out.push((e.offsetParent===null?'(숨김) ':'')+t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "js",
+          "saveAs": "targetLinks",
+          "code": "var re=/출석|출첵|룰렛|attend|roulette/i; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(re.test(t+' '+h)) out.push((e.offsetParent===null?'(숨김) ':'')+t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "js",
+          "saveAs": "targetLink",
+          "code": "var re=/출석|출첵|룰렛|attend|roulette/i; var a=Array.prototype.slice.call(document.querySelectorAll('a')).filter(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||''); return re.test(t)||re.test(e.href||''); })[0]; return a&&a.href&&!/^javascript/.test(a.href)? a.href : '__MISSING__';"
+        },
+        {
+          "type": "bodyText",
+          "saveAs": "homeText",
+          "max": 500
+        },
+        {
+          "type": "assert",
+          "var": "targetLink",
+          "notEquals": "__MISSING__"
+        },
+        {
+          "type": "navigate",
+          "url": "{{targetLink}}",
+          "settleMs": 4500
+        },
+        {
+          "type": "url",
+          "saveAs": "targetUrl"
+        },
+        {
+          "type": "js",
+          "saveAs": "hook",
+          "code": "window.__msgs=[]; window.alert=function(m){window.__msgs.push('alert:'+m);}; window.confirm=function(m){window.__msgs.push('confirm:'+m); return true;}; return 'hooked';"
+        },
+        {
+          "type": "js",
+          "saveAs": "pageButtons",
+          "code": "var re=/./; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(re.test(t+' '+h)) out.push((e.offsetParent===null?'(숨김) ':'')+t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "bodyText",
+          "saveAs": "pageText",
+          "max": 1500
+        }
+      ]
+    },
+    {
+      "id": "lpoint_attendance",
+      "name": "L.POINT 출석 (탐색)",
+      "site": "lpoint",
+      "loginUrl": "https://m.lpoint.com/",
+      "note": "카탈로그 6행. [탐색 중] 버튼은 누르지 않고 링크·버튼·본문만 기록. ",
+      "steps": [
+        {
+          "type": "navigate",
+          "url": "https://m.lpoint.com/",
+          "settleMs": 4500
+        },
+        {
+          "type": "url",
+          "saveAs": "homeUrl"
+        },
+        {
+          "type": "js",
+          "saveAs": "loginLinks",
+          "code": "var re=/로그인|로그아웃|login|logout|마이|my/i; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(re.test(t+' '+h)) out.push((e.offsetParent===null?'(숨김) ':'')+t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "js",
+          "saveAs": "targetLinks",
+          "code": "var re=/출석|출첵|attend/i; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(re.test(t+' '+h)) out.push((e.offsetParent===null?'(숨김) ':'')+t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "js",
+          "saveAs": "targetLink",
+          "code": "var re=/출석|출첵|attend/i; var a=Array.prototype.slice.call(document.querySelectorAll('a')).filter(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||''); return re.test(t)||re.test(e.href||''); })[0]; return a&&a.href&&!/^javascript/.test(a.href)? a.href : '__MISSING__';"
+        },
+        {
+          "type": "bodyText",
+          "saveAs": "homeText",
+          "max": 500
+        },
+        {
+          "type": "assert",
+          "var": "targetLink",
+          "notEquals": "__MISSING__"
+        },
+        {
+          "type": "navigate",
+          "url": "{{targetLink}}",
+          "settleMs": 4500
+        },
+        {
+          "type": "url",
+          "saveAs": "targetUrl"
+        },
+        {
+          "type": "js",
+          "saveAs": "hook",
+          "code": "window.__msgs=[]; window.alert=function(m){window.__msgs.push('alert:'+m);}; window.confirm=function(m){window.__msgs.push('confirm:'+m); return true;}; return 'hooked';"
+        },
+        {
+          "type": "js",
+          "saveAs": "pageButtons",
+          "code": "var re=/./; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(re.test(t+' '+h)) out.push((e.offsetParent===null?'(숨김) ':'')+t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "bodyText",
+          "saveAs": "pageText",
+          "max": 1500
+        }
+      ]
+    },
+    {
+      "id": "naver_reviews",
+      "name": "네이버 리뷰 쓸 목록 조회 (탐색)",
+      "site": "naver",
+      "loginUrl": "https://nid.naver.com/nidlogin.login?url=https%3A%2F%2Fnew-m.pay.naver.com%2Fhistorybenefit%2Fhome",
+      "note": "카탈로그 41행. [탐색 중] 버튼은 누르지 않고 링크·버튼·본문만 기록. 조회만 하고 등록하지 않음. 네이버페이 로그인을 그대로 쓴다.",
+      "steps": [
+        {
+          "type": "navigate",
+          "url": "https://new-m.pay.naver.com/historybenefit/home",
+          "settleMs": 4500
+        },
+        {
+          "type": "url",
+          "saveAs": "homeUrl"
+        },
+        {
+          "type": "js",
+          "saveAs": "loginLinks",
+          "code": "var re=/로그인|로그아웃|login|logout|마이|my/i; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(re.test(t+' '+h)) out.push((e.offsetParent===null?'(숨김) ':'')+t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "js",
+          "saveAs": "targetLinks",
+          "code": "var re=/리뷰|review|후기/i; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(re.test(t+' '+h)) out.push((e.offsetParent===null?'(숨김) ':'')+t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "js",
+          "saveAs": "targetLink",
+          "code": "var re=/리뷰|review|후기/i; var a=Array.prototype.slice.call(document.querySelectorAll('a')).filter(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||''); return re.test(t)||re.test(e.href||''); })[0]; return a&&a.href&&!/^javascript/.test(a.href)? a.href : '__MISSING__';"
+        },
+        {
+          "type": "bodyText",
+          "saveAs": "homeText",
+          "max": 500
+        },
+        {
+          "type": "assert",
+          "var": "targetLink",
+          "notEquals": "__MISSING__"
+        },
+        {
+          "type": "navigate",
+          "url": "{{targetLink}}",
+          "settleMs": 4500
+        },
+        {
+          "type": "url",
+          "saveAs": "targetUrl"
+        },
+        {
+          "type": "js",
+          "saveAs": "hook",
+          "code": "window.__msgs=[]; window.alert=function(m){window.__msgs.push('alert:'+m);}; window.confirm=function(m){window.__msgs.push('confirm:'+m); return true;}; return 'hooked';"
+        },
+        {
+          "type": "js",
+          "saveAs": "pageButtons",
+          "code": "var re=/./; var out=[]; Array.prototype.slice.call(document.querySelectorAll('a,button,[role=button]')).forEach(function(e){ var t=(e.innerText||e.getAttribute('aria-label')||e.getAttribute('title')||'').replace(/\\s+/g,' ').trim().slice(0,30); var h=(e.href||'').split('?')[0]; if(re.test(t+' '+h)) out.push((e.offsetParent===null?'(숨김) ':'')+t+' -> '+h);}); return out.slice(0,40).join(' | ') || '__NONE__';"
+        },
+        {
+          "type": "bodyText",
+          "saveAs": "pageText",
+          "max": 1500
+        }
+      ]
     }
   ]
 }
