@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.11",
+  "version": "2026-12-03.12",
   "recipes": [
     {
       "id": "danawa_attendance",
@@ -261,10 +261,10 @@
     },
     {
       "id": "auction_attendance",
-      "name": "옥션 출석체크 (탐색)",
+      "name": "옥션 출석체크 (웹 메뉴 없음 · 중단)",
       "site": "auction",
       "loginUrl": "https://m.auction.co.kr/",
-      "note": "카탈로그 4행. [탐색 2차] 홈에 출석 링크 없음. G마켓과 같은 /n/smilehome 경로와 이벤트 목록을 확인한다. 버튼은 누르지 않음.",
+      "note": "[중단] 2026-12-03 확인: 모바일 웹 홈·메뉴에 출석 링크가 없고 G마켓식 주소(/n/smilehome)는 404. 앱 전용으로 추정. 로그인은 됨.",
       "steps": [
         {
           "type": "navigate",
@@ -304,10 +304,10 @@
     },
     {
       "id": "cjone_attendance",
-      "name": "CJ ONE 매일룰렛 (하루 1회)",
+      "name": "CJ ONE 매일룰렛 (웹 불가 · 중단)",
       "site": "cjone",
       "loginUrl": "https://m.cjone.com/",
-      "note": "카탈로그 7행. 매일룰렛은 1회차만 무료이고 2회차부터 동영상 광고 시청이 필요해 하루 1회만 돌린다. 같은 날 다시 실행하면 버튼을 누르지 않는다. 판정: 포인트 증가.",
+      "note": "[중단] 2026-12-03 확인: 웹에서 \"룰렛 시작하기\"를 누르면 알림 \"앱에서만 응모 가능합니다.\"가 뜨고 포인트 변화 없음. 2회차부터는 광고 시청이라 원래 대상 아님. 2단계(앱 조작) 후보.",
       "steps": [
         {
           "type": "navigate",
@@ -478,19 +478,78 @@
         },
         {
           "type": "js",
-          "saveAs": "items",
-          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); var a=t.match(/(구매확정하고|한달리뷰쓰고 최대|리뷰쓰고 최대)\\s*\\+?\\s*[0-9][0-9,]*원/g)||[]; return a.length? a.length+'건: '+a.join(', ') : '없음';"
+          "saveAs": "oneTapCount",
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); var a=t.match(/(구매확정하고|한달리뷰쓰고 최대|리뷰쓰고 최대)\\s*\\+?\\s*[0-9][0-9,]*원/g)||[]; return String(a.length);"
+        },
+        {
+          "type": "url",
+          "saveAs": "oneTapUrl"
         },
         {
           "type": "js",
           "saveAs": "summary",
-          "code": "return '받을 수 있는 적립 {{claimable}}원 · {{items}}';"
+          "code": "return '구매확정·리뷰로 받을 수 있는 적립 {{claimable}}원 ({{oneTapCount}}건)';"
         }
       ],
       "loginCheck": {
         "url": "https://pay.naver.com/home",
         "js": "return !/nid\\.naver\\.com/.test(location.href);"
+      },
+      "oneTap": {
+        "url": "https://pay.naver.com/history?subFilter=accumulationFilter&page=1&serviceChannel=SHOPPING",
+        "label": "구매확정·리뷰 직접 하기"
       }
+    },
+    {
+      "id": "naverpay_click_onetap",
+      "name": "네이버페이 클릭 적립 (원탭)",
+      "site": "naver",
+      "loginUrl": "https://nid.naver.com/nidlogin.login?url=https%3A%2F%2Fpay.naver.com%2Fhome",
+      "note": "카탈로그 2행을 원탭 방식으로. 광고주가 돈을 내는 방문이라 앱은 누르지 않는다. 받을 수 있는 건수만 읽어 알리고, 사용자가 \"직접 받기\" 화면에서 하나씩 누른다.",
+      "oneTap": {
+        "url": "https://pay.naver.com/history?subFilter=accumulationFilter&page=1&serviceChannel=SHOPPING",
+        "label": "클릭 적립 직접 받기"
+      },
+      "loginCheck": {
+        "url": "https://pay.naver.com/home",
+        "js": "return !/nid\\.naver\\.com/.test(location.href);"
+      },
+      "steps": [
+        {
+          "type": "navigate",
+          "url": "https://pay.naver.com/home",
+          "settleMs": 5000
+        },
+        {
+          "type": "js",
+          "saveAs": "homeClaim",
+          "code": "var m=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' ').match(/클릭하고\\s*([0-9][0-9,]*)\\s*원\\s*적립받기/); return m? m[1] : '0';"
+        },
+        {
+          "type": "navigate",
+          "url": "https://pay.naver.com/history?subFilter=accumulationFilter&page=1&serviceChannel=SHOPPING",
+          "settleMs": 5000
+        },
+        {
+          "type": "js",
+          "saveAs": "oneTapCount",
+          "code": "var t=((document.body&&document.body.innerText)||'').replace(/\\s+/g,' '); var a=t.match(/클릭\\s*([0-9]+)\\s*원\\s*적립/g)||[]; var sum=0; a.forEach(function(s){ var m=s.match(/([0-9]+)/); if(m) sum+=parseInt(m[1],10); }); window.__clickSum=sum; return String(a.length);"
+        },
+        {
+          "type": "js",
+          "saveAs": "listSum",
+          "code": "return String(window.__clickSum||0);"
+        },
+        {
+          "type": "url",
+          "saveAs": "oneTapUrl"
+        },
+        {
+          "type": "js",
+          "saveAs": "summary",
+          "code": "return '클릭 적립 {{oneTapCount}}건 · {{listSum}}원 (결제 홈 표시: {{homeClaim}}원)';"
+        }
+      ]
     }
   ]
 }
