@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.12",
+  "version": "2026-12-03.13",
   "recipes": [
     {
       "id": "danawa_attendance",
@@ -508,7 +508,8 @@
       "note": "카탈로그 2행을 원탭 방식으로. 광고주가 돈을 내는 방문이라 앱은 누르지 않는다. 받을 수 있는 건수만 읽어 알리고, 사용자가 \"직접 받기\" 화면에서 하나씩 누른다.",
       "oneTap": {
         "url": "https://pay.naver.com/history?subFilter=accumulationFilter&page=1&serviceChannel=SHOPPING",
-        "label": "클릭 적립 직접 받기"
+        "label": "클릭 적립 직접 받기",
+        "focus": "지금 여기서만 받아요"
       },
       "loginCheck": {
         "url": "https://pay.naver.com/home",
